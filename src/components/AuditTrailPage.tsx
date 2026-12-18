@@ -21,7 +21,7 @@ export function AuditTrailPage({ auditEvents }: AuditTrailPageProps) {
           <p className="text-xs font-mono text-slate-500">SIMULATED DATA · APPEND-ONLY LOG</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Audit Trail</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Chronological record of demo investigator dispositions, candidate reviews, shadow replays, and simulator runs.
+            Chronological record of demo investigator dispositions, evidence-request decisions, candidate reviews, shadow replays, and simulator runs.
           </p>
         </div>
 
@@ -37,6 +37,7 @@ export function AuditTrailPage({ auditEvents }: AuditTrailPageProps) {
           >
             <option value="all">All events ({auditEvents.length})</option>
             <option value="case">Case dispositions</option>
+            <option value="evidence_request">Evidence-request decisions</option>
             <option value="candidate">Typology candidates</option>
             <option value="replay">Shadow replays</option>
             <option value="simulator">Demo simulator</option>
@@ -69,6 +70,7 @@ export function AuditTrailPage({ auditEvents }: AuditTrailPageProps) {
                   <th className="py-3 px-4">Case / Candidate ID</th>
                   <th className="py-3 px-4">Action</th>
                   <th className="py-3 px-4">Detector Ver.</th>
+                  <th className="py-3 px-4">Replay Ref.</th>
                   <th className="py-3 px-4">Rationale</th>
                 </tr>
               </thead>
@@ -92,6 +94,9 @@ export function AuditTrailPage({ auditEvents }: AuditTrailPageProps) {
                       </td>
                       <td className="py-3 px-4 font-mono text-slate-600 whitespace-nowrap">
                         {ev.detector_version ?? '—'}
+                      </td>
+                      <td className="py-3 px-4 font-mono text-slate-600 whitespace-nowrap">
+                        {ev.related_replay_id ?? '—'}
                       </td>
                       <td className="py-3 px-4 text-slate-700 max-w-md">{ev.rationale}</td>
                     </tr>

@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 app = FastAPI(title="SCRN synthetic investigation desk")
 OPERATIONS = {
     "getSnapshotSync": (0, 0), "listCases": (0, 2), "getCaseDetail": (1, 1),
-    "submitDisposition": (1, 1), "listCandidates": (0, 0), "createCandidateDraft": (1, 1),
+    "submitDisposition": (1, 1), "recordEvidenceRequestAction": (1, 1), "listCandidates": (0, 0), "createCandidateDraft": (1, 1),
     "updateCandidateDraft": (2, 2), "transitionCandidateStatus": (1, 1),
     "startReplay": (1, 1), "listReplayRuns": (0, 0), "listAuditEvents": (0, 0),
     "runDemoScenario": (1, 1), "resetDemoState": (0, 0),
@@ -66,6 +66,13 @@ def execute(operation: str, args: list = Body(...)):
     if operation == "submitDisposition":
         if not isinstance(args[0], dict) or args[0].get("action") not in ("Confirm","Dismiss","Escalate","Need more information"):
             raise HTTPException(422, "Unknown disposition")
+    if operation == "recordEvidenceRequestAction":
+        request = args[0]
+        if not isinstance(request, dict) or request.get("action") not in ("Choose", "Defer", "Reject"):
+            raise HTTPException(422, "Invalid evidence-request action")
+        required_strings = ("case_id", "recommendation_id", "rationale", "actor")
+        if any(not isinstance(request.get(field), str) for field in required_strings):
+            raise HTTPException(422, "Evidence-request fields must be strings")
     if operation == "transitionCandidateStatus":
         if not isinstance(args[0], dict) or args[0].get("next_status") not in ("Draft","In Review","Approved (Demo Only)","Shadow Mode","Rejected","Rolled Back"):
             raise HTTPException(422, "Unknown candidate status")

@@ -8,6 +8,7 @@ These records cover choices that materially affect SCRN trust and interpretation
 | [ADR-0002](ADR-0002-temporal-provenance-and-partner-visibility.md) | Preserve event/observation/receipt/link times; require explicit partner disclosure | Accepted for prototype |
 | [ADR-0003](ADR-0003-human-authority-and-shadow-feedback.md) | Human owns case decisions; feedback remains draft/review/shadow | Accepted for prototype |
 | [ADR-0004](ADR-0004-workbench-ledger-and-audit-boundaries.md) | Keep workbench and CSV ledger paths distinct; disclose audit limitations | Accepted for prototype |
+| [ADR-0005](ADR-0005-human-reviewed-evidence-requests.md) | Keep evidence requests deterministic, human-reviewed, internal, and provisional | Accepted for prototype |
 
 ## Review policy
 

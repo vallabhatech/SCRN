@@ -22,6 +22,17 @@ assert {("acct-7301","acct-9044"),("acct-9044","acct-4118"),("acct-9044","acct-6
 assert bundle["cashOuts"][0]["account_id"] == "acct-4118"
 call("submitDisposition", dict(case_id=case["id"],action="Escalate",actor="Demo reviewer",rationale="Review the withdrawal evidence"))
 assert call("getCaseDetail",case["id"])["caseItem"]["status"] == "Escalated"
+request = call("recordEvidenceRequestAction", dict(
+    case_id=case["id"],
+    recommendation_id=case["id"] + ":beneficiary-ownership",
+    action="Choose",
+    rationale="Request missing beneficiary ownership context",
+    actor="Demo reviewer",
+))
+assert request["action"]["provider"]
+case_after_request = call("getCaseDetail",case["id"])["caseItem"]
+assert case_after_request["evidence_request_actions"][0]["id"] == request["action"]["id"]
+assert any(event["target_type"] == "evidence_request" for event in call("listAuditEvents"))
 draft = call("createCandidateDraft",dict(title="Transfer fan-out",description="Count onward recipients",conditions=[dict(field="fanout_branch_count",operator=">=",value="2")],time_window="fixture",exclusions=[],evidence_requirements=["transfer"],rationale="Inspect multiple recipients",owner="Demo reviewer"))
 def replay():
     return call("startReplay",dict(baseline_detector_id="CAND-BASE-01",candidate_detector_id=draft["id"],window_id="win-full-synthetic-24h"))["candidate_metrics"]

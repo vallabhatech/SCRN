@@ -1,6 +1,6 @@
 # Ledger discovery
 
-The original five training scenarios continue to use the shared TypeScript workbench. The ledger desk accepts previously unseen records. Its Python ingestion, profile, discovery and attribution modules run in both FastAPI and a pinned Pyodide browser worker. The public demo fetches the Python runtime from the same origin, runs the CSV locally and loses imported state on refresh. Docker serves its own assets with FastAPI and persists records across sessions.
+The original five training scenarios continue to use the shared TypeScript workbench. The ledger desk accepts previously unseen records. Its Python ingestion, profile, discovery and attribution modules run in both FastAPI and a pinned Pyodide browser worker. The public demo fetches the Python runtime from the same origin, runs the CSV locally, and persists each home-bank workspace in that browser's IndexedDB across refreshes. A workspace is not shared between browsers or users. Docker serves its own assets with FastAPI and persists records across sessions.
 
 ```mermaid
 flowchart TD
@@ -14,6 +14,19 @@ flowchart TD
   G --> H[Case evidence and visibility]
   H --> I[Investigator replay]
 ```
+
+
+## Investigator case records
+
+Discovered-ledger cases now have a durable case-review lifecycle, separate from the seeded five-scenario workbench schema. The current case projection is retained for queueing, while each changed case snapshot is appended to `discovered_case_revisions`. Repeated imports that add no new records do not create duplicate revisions. Retraces that change a case or make it inactive append a new snapshot instead of deleting the previous one.
+
+Analyst actions are appended to `case_review_events`. Each submission includes an `expected_revision`; the server checks it inside the same database transaction that appends the event. A stale revision returns HTTP 409, so a second analyst must reload before saving. Assignment, unassignment, Confirm, Dismiss, Escalate, and Need more information share the same revisioned activity record. Rationale and evidence references are validated against records in that case.
+
+The detail response separates observed-record claims from explicitly marked hypotheses. Each observed claim references a transaction ID; a hypothesis carries its own evidence references and is not presented as proof of fraud. Partner disclosures carry a stable disclosure ID and retain source-observed time, effective receipt time, and path-linked time per record. New source and actor labels are marked `CALLER_DECLARED_UNVERIFIED`: authentication and source verification are not provided by this prototype and remain within prerequisite issue #4. Do not treat these labels or hashes as independently authenticated evidence.
+
+In the browser demo, the same Python case/review functions run in the Pyodide worker. The workspace is stored in IndexedDB and protected by the browser Web Locks API where available; every write also uses an IndexedDB version check so concurrent tabs cannot silently replace a newer workspace. The local API uses SQLite immediate transactions or a PostgreSQL transaction-scoped advisory lock. Database triggers reject UPDATE/DELETE on ledger, import-audit, case-revision, and review-event history tables.
+
+The ledger case detail exposes the summary, disclosures, review form, activity history, and revision list alongside the time-respecting replay. It does not merge the independent ledger case schema into the seeded workbench's `Case` type or its global audit page; that migration requires the common contract and authorization work tracked by issue #4.
 
 ## Storage and ingestion
 

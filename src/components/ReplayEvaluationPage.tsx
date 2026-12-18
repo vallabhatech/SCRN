@@ -64,8 +64,7 @@ export function ReplayEvaluationPage({
           Replay & Evaluation
         </h1>
         <p className="mt-1 text-sm text-slate-600 max-w-3xl">
-          Compare a candidate detection pattern against a baseline across a deterministic synthetic
-          time window. Candidates remain in Shadow Mode; replay cannot execute enforcement or alter live queues.
+          Compare immutable policy versions on a chronological held-out set at the same investigator review budget. Human dispositions score results but are never used as detection features; replay remains shadow-only.
         </p>
       </div>
 
@@ -266,6 +265,83 @@ export function ReplayEvaluationPage({
         <div className="bg-white border border-slate-200 rounded-lg p-8 text-center text-sm text-slate-600">
           Select a baseline, candidate, and synthetic window above, then click <strong>Run Shadow Replay</strong> to compute fixture metrics.
         </div>
+      )}
+
+      {activeRun?.temporal_comparison && (
+        <section aria-label="Held-out temporal policy comparison" className="bg-white border border-slate-200 rounded-lg p-6 space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-3">
+            <div>
+              <h2 className="text-base font-semibold text-slate-900">Held-Out Temporal Comparison</h2>
+              <p className="text-xs text-slate-600 mt-1">
+                Oldest {activeRun.temporal_comparison.train_case_ids.length} cases form the development period; newest {activeRun.temporal_comparison.holdout_case_ids.length} cases are held out from policy editing.
+              </p>
+            </div>
+            <span className="text-xs font-mono text-slate-600">
+              {activeRun.temporal_comparison.gate.passed ? 'GATE PASSED' : 'PROMOTION BLOCKED'}
+            </span>
+          </div>
+          <p className="text-xs text-slate-600">
+            Train cutoff: {activeRun.temporal_comparison.train_end_utc ?? 'Unavailable'} · Holdout begins: {activeRun.temporal_comparison.holdout_start_utc ?? 'Unavailable'} · Review budget: {activeRun.temporal_comparison.review_budget} case(s) for both policies
+          </p>
+          <p className="text-xs text-slate-600 font-mono">
+            Held-out case IDs: {activeRun.temporal_comparison.holdout_case_ids.join(', ') || 'None'}
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-600">
+                  <th className="py-2 pr-4">Held-out metric</th>
+                  <th className="py-2 px-4 text-right">Baseline ({activeRun.baseline_version ?? 'legacy'})</th>
+                  <th className="py-2 pl-4 text-right">Candidate ({activeRun.candidate_version ?? 'legacy'})</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                <tr>
+                  <td className="py-2 pr-4">Cases selected at fixed budget</td>
+                  <td className="py-2 px-4 text-right tabular-nums">{activeRun.temporal_comparison.baseline.selected_case_ids.length}</td>
+                  <td className="py-2 pl-4 text-right tabular-nums">{activeRun.temporal_comparison.candidate.selected_case_ids.length}</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-4">Confirmed / escalated yield</td>
+                  <td className="py-2 px-4 text-right tabular-nums">{activeRun.temporal_comparison.baseline.positive_yield} ({activeRun.temporal_comparison.baseline.positive_yield_pct}%)</td>
+                  <td className="py-2 pl-4 text-right tabular-nums">{activeRun.temporal_comparison.candidate.positive_yield} ({activeRun.temporal_comparison.candidate.positive_yield_pct}%)</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-4">Dismissed cases (false alerts)</td>
+                  <td className="py-2 px-4 text-right tabular-nums">{activeRun.temporal_comparison.baseline.false_alerts}</td>
+                  <td className="py-2 pl-4 text-right tabular-nums">{activeRun.temporal_comparison.candidate.false_alerts}</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-4">Missed confirmed / escalated cases</td>
+                  <td className="py-2 px-4 text-right font-mono">{activeRun.temporal_comparison.baseline.missed_positive_case_ids.join(', ') || 'None'}</td>
+                  <td className="py-2 pl-4 text-right font-mono">{activeRun.temporal_comparison.candidate.missed_positive_case_ids.join(', ') || 'None'}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div className="rounded border border-slate-200 p-3">
+              <strong className="text-slate-800">Label coverage:</strong> {activeRun.temporal_comparison.labelled_cases}/{activeRun.temporal_comparison.holdout_case_ids.length} ({activeRun.temporal_comparison.label_coverage_pct}%) · minimum {activeRun.temporal_comparison.gate.minimum_label_coverage_pct}%
+            </div>
+            <div className="rounded border border-slate-200 p-3">
+              <strong className="text-slate-800">Gained cases:</strong> {activeRun.temporal_comparison.gained_case_ids.join(', ') || 'None'}
+            </div>
+            <div className="rounded border border-slate-200 p-3 sm:col-span-2">
+              <strong className="text-slate-800">Regression cases:</strong> {activeRun.temporal_comparison.regression_case_ids.join(', ') || 'None'}
+            </div>
+          </div>
+          {activeRun.temporal_comparison.gate.reasons.length > 0 && (
+            <div role="alert" className="rounded border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+              <strong>Approval blocked:</strong>
+              <ul className="mt-1 list-disc list-inside">
+                {activeRun.temporal_comparison.gate.reasons.map((reason) => <li key={reason}>{reason}</li>)}
+              </ul>
+            </div>
+          )}
+          <p className="text-xs text-slate-500">
+            Evaluation labels come only from the latest human case disposition. Unlabelled cases remain in the fixed-budget queue, count against coverage, and are not treated as negatives. Historical replay policy/version snapshots are retained when candidates are edited, approved, or rolled back.
+          </p>
+        </section>
       )}
 
       {/* Methodology & Caveat Panel */}

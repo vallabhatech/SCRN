@@ -2,6 +2,11 @@ import unittest
 from pathlib import Path
 from backend.services.discovery import collect, detail, discover
 from backend.services.ledger import parse, IBM
+from backend.services.case_record import (
+    RevisionConflict,
+    append_case_revision,
+    append_review_event,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME = (ROOT / "public/examples/home.csv").read_text()
@@ -166,3 +171,128 @@ class LedgerTest(unittest.TestCase):
             dict(r, amount="0") if r["tx_id"] == "ONWARD-1" else r for r in self.events
         ]
         self.assertFalse(any(c["seed"] == "ONWARD-1" for c in discover(zeros, "A")[0]))
+
+
+    def test_partner_disclosure_provenance_and_claims(self):
+        before = detail(self.events, "A", self.seed)
+        self.assertTrue(before["claims"])
+        self.assertTrue(
+            all(claim["evidence_refs"] for claim in before["claims"])
+        )
+        self.assertTrue(
+            any(claim["basis"] == "hypothesis" for claim in before["claims"])
+        )
+        new, receipt = collect(self.events, PARTNER, "A", "B", RESPONSE)
+        self.assertEqual(receipt["source_attestation_status"], "CALLER_DECLARED_UNVERIFIED")
+        self.assertTrue(receipt["disclosure_id"])
+        after = detail(self.events + new, "A", self.seed)
+        self.assertEqual(len(after["disclosures"]), 1)
+        disclosure = after["disclosures"][0]
+        self.assertEqual(disclosure["disclosure_id"], receipt["disclosure_id"])
+        self.assertEqual(disclosure["source_bank"], "B")
+        self.assertEqual(disclosure["received_at"], RESPONSE.replace("Z", ".000000+00:00"))
+        self.assertEqual(disclosure["attestation_status"], "CALLER_DECLARED_UNVERIFIED")
+        self.assertEqual(disclosure["transaction_ids"], ["B-ATM-1"])
+
+    def test_review_events_are_actor_attributed_and_optimistic(self):
+        record = detail(self.events, "A", self.seed)
+        evidence_ref = record["evidence"][0]
+        first = append_review_event(
+            [],
+            {
+                "expected_revision": 0,
+                "actor": "Analyst A",
+                "action": "Escalate",
+                "rationale": "Escalate for independent partner verification.",
+                "evidence_refs": [evidence_ref],
+                "hypothesis": "The timing may indicate onward movement; confirm with source records.",
+            },
+            record,
+            "2025-05-08T18:00:00+00:00",
+        )
+        self.assertEqual(first["revision"], 1)
+        self.assertEqual(first["state"], "Escalated")
+        self.assertEqual(first["actor_status"], "CALLER_DECLARED_UNVERIFIED")
+        with self.assertRaises(RevisionConflict):
+            append_review_event(
+                [first],
+                {
+                    "expected_revision": 0,
+                    "actor": "Analyst B",
+                    "action": "Dismiss",
+                    "rationale": "Attempt to save a stale decision.",
+                    "evidence_refs": [evidence_ref],
+                },
+                record,
+                "2025-05-08T18:01:00+00:00",
+            )
+        second = append_review_event(
+            [first],
+            {
+                "expected_revision": 1,
+                "actor": "Analyst B",
+                "action": "Dismiss",
+                "rationale": "Independent review found insufficient support.",
+                "evidence_refs": [evidence_ref],
+            },
+            record,
+            "2025-05-08T18:02:00+00:00",
+        )
+        self.assertEqual(second["revision"], 2)
+        self.assertEqual(second["state"], "Dismissed")
+        self.assertEqual(first["state"], "Escalated")
+        with self.assertRaisesRegex(ValueError, "Unknown evidence"):
+            append_review_event(
+                [second],
+                {
+                    "expected_revision": 2,
+                    "actor": "Analyst C",
+                    "action": "Confirm",
+                    "rationale": "This reference was not part of the case.",
+                    "evidence_refs": ["NOT-A-RECORD"],
+                },
+                record,
+                "2025-05-08T18:03:00+00:00",
+            )
+
+    def test_review_payload_rejects_malformed_types(self):
+        record = detail(self.events, "A", self.seed)
+        base = {
+            "expected_revision": 0,
+            "actor": "Analyst",
+            "action": "Escalate",
+            "rationale": "This review includes a valid rationale.",
+            "evidence_refs": [record["evidence"][0]],
+        }
+        for field, invalid in (
+            ("actor", None),
+            ("action", []),
+            ("rationale", {"text": "not a string"}),
+            ("hypothesis", ["not a string"]),
+        ):
+            submission = {**base, field: invalid}
+            with self.subTest(field=field):
+                with self.assertRaises(ValueError):
+                    append_review_event(
+                        [], submission, record, "2025-05-08T18:04:00+00:00"
+                    )
+
+    def test_case_revisions_append_only_when_evidence_changes(self):
+        first_detail = detail(self.events, "A", self.seed)
+        first_revision = append_case_revision(
+            [], first_detail, "2025-05-08T17:30:00+00:00", "LEDGER_IMPORT"
+        )
+        self.assertEqual(first_revision["revision"], 1)
+        self.assertIsNone(
+            append_case_revision(
+                [first_revision], first_detail, "2025-05-08T17:35:00+00:00", "RETRACE"
+            )
+        )
+        new, _ = collect(self.events, PARTNER, "A", "B", RESPONSE)
+        later_detail = detail(self.events + new, "A", self.seed)
+        second_revision = append_case_revision(
+            [first_revision], later_detail, RESPONSE, "PARTNER_DISCLOSURE"
+        )
+        self.assertEqual(second_revision["revision"], 2)
+        self.assertEqual(first_revision["reason"], "LEDGER_IMPORT")
+        self.assertNotEqual(first_revision["snapshot_hash"], second_revision["snapshot_hash"])

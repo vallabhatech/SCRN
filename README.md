@@ -3,7 +3,7 @@
 **Challenge:** Virtusa Jatayu Season 6 — Use Case 2: Forward Deployed Engineering, Behavioral Fraud Intelligence  
 ## Investigate an unseen ledger
 
-Open [Ledger intake](https://begins-amber.vercel.app/ingest) or run Docker and open http://localhost:8000/ingest. The public intake processes the CSV inside the browser tab. The local intake persists imports, case projections and the audit history in PostgreSQL. The original five-scenario desk is at /.
+Open [Ledger intake](https://begins-amber.vercel.app/ingest) or run Docker and open http://localhost:8000/ingest. The public intake processes the CSV inside the browser tab and persists each home-bank workspace in that browser's IndexedDB across refreshes. The local intake persists imports, case projections, revisions and analyst activity in PostgreSQL. The original five-scenario desk is at /.
 
 **Three-minute demonstration**
 
@@ -29,8 +29,10 @@ Open http://localhost:8000. FastAPI serves the built React app and runs the same
 1. Open Operations desk and run the main scenario. Open case SCRN-CASE-1042. Compare the initial transfer with the two onward transfers, then inspect the withdrawal attempt on account ending 4118.
 2. Compare event and observation times. Inspect the evidence for an earlier intake involving the receiving account. Review hypotheses and unavailable records before choosing a disposition. Geographic inconsistency requires reliable location history, which these fixtures lack.
 3. Escalate the case with a rationale. Open Activity record and find the decision. Reload to confirm persistence.
-4. In Typology lab create a draft with one condition, onward fan-out recipient count at least 2. Run it against the full five-fixture window. Change the threshold to 3, save, and repeat. Use Saved comparison to inspect earlier runs and detector versions.
-5. Use Reset data to restore the synthetic workspace. Each reset clears reviewer changes and replay history.
+4. Record a final Confirm, Escalate, or Dismiss finding on the reviewed case. Use **Create Draft Candidate from Pattern** to seed a versioned draft; it records the disposition ID, source evidence IDs, and detector-policy version.
+5. Activate the full five-case fixture set in the Demo Simulator (including Split / Fan-out), then record final findings for both cases listed in the held-out comparison. In Typology lab edit the structured conditions and send the draft through review into Shadow Mode. Replay it at the same fixed review budget as the baseline. Approval is blocked until at least 80% of held-out cases have final human labels and the candidate does not regress positive yield, dismissed-case count, or previously surfaced positive cases.
+6. Approve only after inspecting gained and lost cases. Rollback appends a new version and audit event; existing replay results retain the exact policy snapshots and metrics that produced them.
+7. See [Typology governance](docs/TYPOLOGY_GOVERNANCE.md) for the split, label, promotion, and rollback rules. Use Reset data to restore the synthetic workspace; each reset clears reviewer changes and replay history.
 
 ## Evaluate
 
@@ -50,6 +52,7 @@ The API contract is visible at http://localhost:8000/docs. The frontend calls na
 - [SCRN requirements and exit criteria](docs/REQUIREMENTS.md)
 - [Architecture decision records](docs/decisions/README.md)
 - [Privacy and governance](docs/PRIVACY_AND_GOVERNANCE.md)
+- [Human-reviewed evidence-request workflow](docs/EVIDENCE_REQUEST_WORKFLOW.md)
 - [Evaluation and demo plan](docs/EVALUATION_AND_DEMO.md)
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 

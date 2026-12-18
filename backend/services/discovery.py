@@ -1,4 +1,5 @@
 import hashlib
+import json
 from .ledger import parse, stamp
 from .case_assembler import analyze, assemble, seconds
 
@@ -50,12 +51,31 @@ def collect_rows(existing, rows, home, source, received):
             continue
         by_id[key] = row
         new.append(row)
+    disclosure_id = None
+    if new:
+        disclosure_material = json.dumps(
+            {
+                "home": home,
+                "source": source,
+                "received_at": received,
+                "transaction_ids": sorted(row["tx_id"] for row in new),
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        disclosure_id = hashlib.sha256(disclosure_material.encode("utf-8")).hexdigest()[:20]
+        for row in new:
+            row["source_disclosure_id"] = disclosure_id
     return new, {
         "accepted": len(new),
         "out_of_scope": skipped,
         "duplicates": duplicates,
         "source_bank": source,
         "partner_received_at": received,
+        "disclosure_id": disclosure_id,
+        "source_attestation_status": (
+            "CALLER_DECLARED_UNVERIFIED" if partner else "HOME_SOURCE_DECLARED_UNVERIFIED"
+        ),
     }
 
 
@@ -138,7 +158,9 @@ def detail(events, home, case, hours=24):
         if e["tx_id"] in downstream
         and e["channel"].lower() in {"atm", "cash-out", "cash withdrawal"}
     ]
-    return {
+    from .case_record import add_case_summary
+
+    return add_case_summary({
         **case,
         "attribution": attribution,
         "events": rows,
@@ -154,4 +176,4 @@ def detail(events, home, case, hours=24):
             }
             for e in withdrawals
         ],
-    }
+    }, home)
