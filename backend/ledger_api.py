@@ -1,7 +1,9 @@
 import json
-from datetime import datetime, timezone
 from fastapi import APIRouter, Body, HTTPException
+
+from .migrations import migrate
 from .services.discovery import collect, discover, detail
+from .services.ingestion import MAX_IMPORT_BYTES, ingest_csv
 from .services.case_record import (
     RevisionConflict,
     append_case_revision,
@@ -14,6 +16,8 @@ router = APIRouter()
 
 
 def schema(db, parameter):
+    """Apply transactional schema migrations; safe for old populated workspaces."""
+    migrate(db, parameter)
     for sql in (
         "CREATE TABLE IF NOT EXISTS ledger_events(home TEXT,tx_id TEXT,event_time TEXT NOT NULL,observed_at TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(home,tx_id))",
         "CREATE INDEX IF NOT EXISTS ledger_event_time ON ledger_events(home,event_time)",
@@ -66,10 +70,12 @@ def schema(db, parameter):
                 )
 
 
-def objects(db, table, col, home, p):
+def objects(db, table, col, home, parameter):
     return [
         json.loads(row[0])
-        for row in db.execute(f"SELECT {col} FROM {table} WHERE home={p}", (home,))
+        for row in db.execute(
+            f"SELECT {col} FROM {table} WHERE home={parameter}", (home,)
+        )
     ]
 
 
@@ -126,9 +132,13 @@ def create_routes(transaction):
         received_at: str = "",
         csv_text: str = Body(media_type="text/csv"),
     ):
-        if len(csv_text) > 8_000_000:
+        if len(csv_text.encode("utf-8")) > MAX_IMPORT_BYTES:
             raise HTTPException(413, "Use a slice below 8 MB")
         try:
+            with transaction() as (db, parameter):
+                return ingest_csv(
+                    db, parameter, home, source, received_at, csv_text
+                )
             with transaction() as (db, p):
                 schema(db, p)
                 existing = objects(db, "ledger_events", "payload", home, p)
@@ -205,7 +215,7 @@ def create_routes(transaction):
 
     @router.post("/api/discovery-compare")
     def compare(home: str, csv_text: str = Body(media_type="text/csv")):
-        if len(csv_text) > 8_000_000:
+        if len(csv_text.encode("utf-8")) > MAX_IMPORT_BYTES:
             raise HTTPException(413, "Use a slice below 8 MB")
         try:
             rows, _ = collect([], csv_text, home, home, "")
@@ -215,6 +225,13 @@ def create_routes(transaction):
 
     @router.get("/api/discovery")
     def queue(home: str):
+        with transaction() as (db, parameter):
+            schema(db, parameter)
+            return {
+                "cases": sorted(
+                    objects(db, "discovered_cases", "payload", home, parameter),
+                    key=lambda case: (-case["score"], case["id"]),
+                ),
         with transaction() as (db, p):
             schema(db, p)
             cases = objects(db, "discovered_cases", "payload", home, p)
@@ -231,7 +248,8 @@ def create_routes(transaction):
                 "audit": [
                     json.loads(row[0])
                     for row in db.execute(
-                        f"SELECT payload FROM ledger_audit WHERE home={p} ORDER BY recorded_at",
+                        f"SELECT payload FROM ledger_audit WHERE home={parameter} "
+                        "ORDER BY recorded_at",
                         (home,),
                     )
                 ],
@@ -241,14 +259,17 @@ def create_routes(transaction):
     def case(case_id: str, home: str, hours: int = 24):
         if not 1 <= hours <= 168:
             raise HTTPException(422, "Window must be 1–168 hours")
-        with transaction() as (db, p):
-            schema(db, p)
+        with transaction() as (db, parameter):
+            schema(db, parameter)
             row = db.execute(
-                f"SELECT payload FROM discovered_cases WHERE home={p} AND id={p}",
+                f"SELECT payload FROM discovered_cases "
+                f"WHERE home={parameter} AND id={parameter}",
                 (home, case_id),
             ).fetchone()
             if not row:
                 raise HTTPException(404, "Unknown case")
+            return detail(
+                objects(db, "ledger_events", "payload", home, parameter),
             case_detail = detail(
                 objects(db, "ledger_events", "payload", home, p),
                 home,

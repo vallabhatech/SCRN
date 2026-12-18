@@ -4,12 +4,12 @@ from .ledger import parse, stamp
 from .case_assembler import analyze, assemble, seconds
 
 
-def collect(existing, text, home, source, received):
+def collect_rows(existing, rows, home, source, received):
+    """Reconcile parsed rows against stable transaction identities."""
     if not home.strip() or not source.strip():
         raise ValueError("Home and source bank are required")
     partner = home != source
     received = stamp(received) if partner else None
-    rows = parse(text)
     if len(rows) > 10000:
         raise ValueError("Maximum 10,000 rows per import")
     by_id = {e["tx_id"]: e for e in existing}
@@ -24,6 +24,11 @@ def collect(existing, text, home, source, received):
             row["observed_at"] = max(row["observed_at"], received)
         key = row["tx_id"]
         if key in by_id:
+            previous = by_id[key]
+            # The same transaction can appear in both sending- and receiving-bank
+            # exports. Reconcile by immutable fields; same-source replays must also
+            # retain the source's original observation timestamp.
+            same_source = row["source_bank"] == previous["source_bank"]
             immutable = (
                 "event_time",
                 "from_bank",
@@ -36,12 +41,11 @@ def collect(existing, text, home, source, received):
                 "receiving_currency",
                 "payment_rail",
                 "channel",
+                "identity_method",
             )
-            same_source = row["source_bank"] == by_id[key]["source_bank"]
-            if (
-                same_source
-                and row["source_observed_at"] != by_id[key]["source_observed_at"]
-            ) or any(row[k] != by_id[key][k] for k in immutable):
+            if (same_source and row["source_observed_at"] != previous["source_observed_at"]) or any(
+                row[k] != previous[k] for k in immutable
+            ):
                 raise ValueError("Conflicting transaction ID: " + key)
             duplicates += 1
             continue
@@ -75,8 +79,11 @@ def collect(existing, text, home, source, received):
     }
 
 
-def discover(events, home, hours=24):
-    alerts, profiles, _ = analyze(events)
+def collect(existing, text, home, source, received):
+    return collect_rows(existing, parse(text), home, source, received)
+
+def discover(events, home, hours=24, candidate_ids=None):
+    alerts, profiles, _ = analyze(events, candidate_ids=candidate_ids)
     cases = []
     # Both queues use the same candidate set. A case stays attached to its triggering debit.
     for a in sorted(alerts, key=lambda a: (-a["score"], a["observed_at"], a["seed"])):

@@ -50,7 +50,7 @@ jobs:
   investigation:
     name: PostgreSQL investigation walkthrough
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -60,6 +60,10 @@ jobs:
       - run: docker compose up --build -d
       - run: curl --retry 20 --retry-delay 1 --retry-all-errors --fail http://localhost:8000/openapi.json > /dev/null
       - run: python -m unittest backend.test_discovery
+      - name: Test incremental ingestion, rollback, and SQLite migrations
+        run: python -m unittest backend.test_incremental_ingestion
+      - name: Verify populated PostgreSQL schema upgrade and rollback
+        run: docker compose exec -T desk python -m backend.check_schema_migrations
       - run: python backend/check_ledger.py
       - run: python backend/check.py
       - if: failure()
@@ -78,3 +82,44 @@ jobs:
         run: python -m pip install -r experiments/requirements.txt
       - name: Test benchmark metric semantics and safe case exports
         run: python -m unittest experiments.test_reproducibility
+
+  ledger-scale-benchmark:
+    name: PostgreSQL ledger throughput (10k / 100k / 1M)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16-bookworm
+        env:
+          POSTGRES_DB: scrn_bench
+          POSTGRES_USER: scrn_bench
+          POSTGRES_PASSWORD: scrn_bench
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U scrn_bench -d scrn_bench"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgresql://scrn_bench:scrn_bench@localhost:5432/scrn_bench
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend database dependencies
+        run: python -m pip install -r backend/requirements.txt
+      - name: Run incremental PostgreSQL throughput benchmarks
+        run: |
+          python -m backend.benchmark_ingestion \
+            --counts 10000 100000 1000000 \
+            --batch-size 10000 \
+            --output benchmark-results/ledger-ingestion.json
+      - name: Publish machine-specific benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ledger-ingestion-benchmark
+          path: benchmark-results/ledger-ingestion.json
+          if-no-files-found: error
+          retention-days: 30

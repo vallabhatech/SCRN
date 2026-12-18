@@ -152,7 +152,7 @@ def allocation(history, account, seed, credit):
     return result
 
 
-def analyze(events):
+def analyze(events, candidate_ids=None):
     history = defaultdict(deque)
     event_windows = defaultdict(list)
     profiles = {}
@@ -223,7 +223,7 @@ def analyze(events):
                 + (max(0, min(deviation or 0, 8)) / 10 if fixed else 0)
             )
             scored[e["tx_id"]] = (score1, score2)
-            if fixed:
+            if fixed and (candidate_ids is None or e["tx_id"] in candidate_ids):
                 alerts.append(
                     {
                         "seed": e["tx_id"],

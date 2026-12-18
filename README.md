@@ -12,7 +12,7 @@ Open [Ledger intake](https://begins-amber.vercel.app/ingest) or run Docker and o
 3. Add the fictional bank B response and replay. Its ATM record arrives at 17:44 for a ₹60,000 withdrawal at 17:19. The first review opportunity preceded withdrawal by nine minutes. Stepping back hides that record. No hold or recovery takes place.
 4. For unseen bulk intake generate the 5,000-row mixed file, select bank 070, and import. Two disclosed injected chains exercise the workflow. Review the separate untouched IBM and Elliptic results when discussing detection performance.
 
-[Architecture and API](docs/LEDGER_ARCHITECTURE.md) · [Data, benchmark commands and failures](experiments/README.md) · [Indian banking sources and practitioner interview log](docs/FIELD_RESEARCH.md)
+[Architecture and API](docs/LEDGER_ARCHITECTURE.md) · [Ledger ingestion, migrations and throughput benchmark](docs/LEDGER_INGESTION.md) · [Data, benchmark commands and failures](experiments/README.md) · [Indian banking sources and practitioner interview log](docs/FIELD_RESEARCH.md)
 
 ## Run the investigation desk locally
 

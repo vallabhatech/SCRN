@@ -26,7 +26,7 @@ Every canonical column comes from the importing institution's fictional or permi
 | payment_rail | Transfer scheme, such as IMPS |
 | channel | Operational channel, such as ATM or transfer |
 
-The IBM adapter reads separate paid and received amounts and currencies. It derives identifiers and assumes receipt at event time. A partner import also supplies the time the response reached the home institution. See [normalization](../backend/services/ledger.py).
+The IBM adapter reads separate paid and received amounts and currencies. It derives a repeatable content-fingerprint/occurrence ID because the release has no source transaction ID; arbitrary repartitioning of indistinguishable duplicates cannot be perfectly reconciled. A partner import also supplies the time the response reached the home institution. Canonical files should supply a stable transaction ID and may include separate received_amount/receiving_currency fields. See [normalization](../backend/services/ledger.py) and the [full import contract](LEDGER_INGESTION.md).
 
 ## API walkthrough and acceptance criteria
 
@@ -46,7 +46,7 @@ Use `docker compose logs` to inspect startup, API errors and database availabili
 
 Stop via `docker compose down` to retain the database volume. Browser refresh clears the public ledger. Resetting fictional scenarios is separate from deleting imported ledger data. Removing the Compose volume erases the local database. Reserve volume removal for a disposable workspace.
 
-For a persistent pilot, take a PostgreSQL logical backup with pg_dump and restore into a separate empty database with pg_restore. Verify case IDs, receipt counts and audit history before switching the connection. A restore drill and recovery-time target remain outstanding. Schema initialization currently uses create-if-absent statements. A change to an existing column needs a reviewed migration and a backup.
+For a persistent installation, take a PostgreSQL logical backup with pg_dump and restore into a separate empty database with pg_restore. Verify case IDs, receipt counts and audit history before switching the connection. A restore drill and recovery-time target remain outstanding. Ledger schemas are versioned in schema_migrations. Apply or roll back the additive ledger migration with `python -m backend.manage_schema upgrade` and `python -m backend.manage_schema downgrade --target-version 1`; see [ledger migration and throughput guide](LEDGER_INGESTION.md). Take a backup before rollback or manual schema operations.
 
 For a faulty release, identify the last passing commit in [Actions](https://github.com/vallabhatech/begins/actions), revert the faulty change on a branch, run CI, and merge the fix. A Vercel operator can restore the prior verified deployment while the fix builds. Check the public intake and its example CSV after promotion. Database changes require a separate recovery decision.
 
