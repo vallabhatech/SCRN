@@ -107,6 +107,8 @@ def execute(operation: str, args: list = Body(...)):
 
 
 app.include_router(create_routes(transaction))
+from .contextual_api import create_routes as contextual_routes
+app.include_router(contextual_routes(transaction))
 
 if (ROOT/"dist").is_dir():
     from fastapi.responses import FileResponse

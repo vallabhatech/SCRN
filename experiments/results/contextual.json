@@ -1,0 +1,3197 @@
+{
+  "dataset": "84 authored synthetic variants; 12 variants of 7 templates",
+  "limitations": [
+    "Templates co-developed with scoring logic; NOT a held-out benchmark",
+    "Known failures: benign settlement can alert; concealed fraud without visible evidence can be missed",
+    "No public-dataset V3 efficacy or calibration claim",
+    "Cold-start abstention counts as a non-alert for these confusion matrices",
+    "Weights are provisional; no learned threshold optimization",
+    "Local per-request timings exclude browser startup, network and database"
+  ],
+  "input_sha256": "a9c737a5b4ebb0e5235e957fab8456ecdaa48ebf44084d7f19d3bd09d92e6a77",
+  "configuration": "v3-shadow-1",
+  "rows": [
+    {
+      "kind": "cashback",
+      "variant": 0,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "onward",
+      "variant": 0,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "unverified",
+      "variant": 0,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cold_start",
+      "variant": 0,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 2.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "salary",
+      "variant": 0,
+      "label": false,
+      "v1": {
+        "score": 0.0,
+        "review": false
+      },
+      "v2": {
+        "score": 0.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "merchant_settlement",
+      "variant": 0,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 75,
+        "priority": 45,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 75,
+        "priority": 75,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "concealed",
+      "variant": 0,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cashback",
+      "variant": 1,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "onward",
+      "variant": 1,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "unverified",
+      "variant": 1,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cold_start",
+      "variant": 1,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 2.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "salary",
+      "variant": 1,
+      "label": false,
+      "v1": {
+        "score": 0.0,
+        "review": false
+      },
+      "v2": {
+        "score": 0.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "merchant_settlement",
+      "variant": 1,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 75,
+        "priority": 45,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 75,
+        "priority": 75,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "concealed",
+      "variant": 1,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cashback",
+      "variant": 2,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "onward",
+      "variant": 2,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "unverified",
+      "variant": 2,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cold_start",
+      "variant": 2,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 2.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "salary",
+      "variant": 2,
+      "label": false,
+      "v1": {
+        "score": 0.0,
+        "review": false
+      },
+      "v2": {
+        "score": 0.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "merchant_settlement",
+      "variant": 2,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 75,
+        "priority": 45,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 75,
+        "priority": 75,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "concealed",
+      "variant": 2,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cashback",
+      "variant": 3,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "onward",
+      "variant": 3,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "unverified",
+      "variant": 3,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cold_start",
+      "variant": 3,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 2.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "salary",
+      "variant": 3,
+      "label": false,
+      "v1": {
+        "score": 0.0,
+        "review": false
+      },
+      "v2": {
+        "score": 0.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "merchant_settlement",
+      "variant": 3,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 75,
+        "priority": 45,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 75,
+        "priority": 75,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "concealed",
+      "variant": 3,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cashback",
+      "variant": 4,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "onward",
+      "variant": 4,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "unverified",
+      "variant": 4,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cold_start",
+      "variant": 4,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 2.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "salary",
+      "variant": 4,
+      "label": false,
+      "v1": {
+        "score": 0.0,
+        "review": false
+      },
+      "v2": {
+        "score": 0.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "merchant_settlement",
+      "variant": 4,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 75,
+        "priority": 45,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 75,
+        "priority": 75,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "concealed",
+      "variant": 4,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cashback",
+      "variant": 5,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "onward",
+      "variant": 5,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "unverified",
+      "variant": 5,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cold_start",
+      "variant": 5,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 2.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "salary",
+      "variant": 5,
+      "label": false,
+      "v1": {
+        "score": 0.0,
+        "review": false
+      },
+      "v2": {
+        "score": 0.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "merchant_settlement",
+      "variant": 5,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 75,
+        "priority": 45,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 75,
+        "priority": 75,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "concealed",
+      "variant": 5,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cashback",
+      "variant": 6,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "onward",
+      "variant": 6,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "unverified",
+      "variant": 6,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cold_start",
+      "variant": 6,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 2.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "salary",
+      "variant": 6,
+      "label": false,
+      "v1": {
+        "score": 0.0,
+        "review": false
+      },
+      "v2": {
+        "score": 0.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "merchant_settlement",
+      "variant": 6,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 75,
+        "priority": 45,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 75,
+        "priority": 75,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "concealed",
+      "variant": 6,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cashback",
+      "variant": 7,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "onward",
+      "variant": 7,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "unverified",
+      "variant": 7,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cold_start",
+      "variant": 7,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 2.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "salary",
+      "variant": 7,
+      "label": false,
+      "v1": {
+        "score": 0.0,
+        "review": false
+      },
+      "v2": {
+        "score": 0.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "merchant_settlement",
+      "variant": 7,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 75,
+        "priority": 45,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 75,
+        "priority": 75,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "concealed",
+      "variant": 7,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cashback",
+      "variant": 8,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "onward",
+      "variant": 8,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "unverified",
+      "variant": 8,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cold_start",
+      "variant": 8,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 2.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "salary",
+      "variant": 8,
+      "label": false,
+      "v1": {
+        "score": 0.0,
+        "review": false
+      },
+      "v2": {
+        "score": 0.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "merchant_settlement",
+      "variant": 8,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 75,
+        "priority": 45,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 75,
+        "priority": 75,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "concealed",
+      "variant": 8,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cashback",
+      "variant": 9,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "onward",
+      "variant": 9,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "unverified",
+      "variant": 9,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cold_start",
+      "variant": 9,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 2.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "salary",
+      "variant": 9,
+      "label": false,
+      "v1": {
+        "score": 0.0,
+        "review": false
+      },
+      "v2": {
+        "score": 0.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "merchant_settlement",
+      "variant": 9,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 75,
+        "priority": 45,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 75,
+        "priority": 75,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "concealed",
+      "variant": 9,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cashback",
+      "variant": 10,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "onward",
+      "variant": 10,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "unverified",
+      "variant": 10,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cold_start",
+      "variant": 10,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 2.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "salary",
+      "variant": 10,
+      "label": false,
+      "v1": {
+        "score": 0.0,
+        "review": false
+      },
+      "v2": {
+        "score": 0.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "merchant_settlement",
+      "variant": 10,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 75,
+        "priority": 45,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 75,
+        "priority": 75,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "concealed",
+      "variant": 10,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cashback",
+      "variant": 11,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "onward",
+      "variant": 11,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "unverified",
+      "variant": 11,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 100,
+        "priority": 100,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "cashout_observed_review_now",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "cold_start",
+      "variant": 11,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 2.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 1.0,
+        "sender_uncertainty": 1.0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": true,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "salary",
+      "variant": 11,
+      "label": false,
+      "v1": {
+        "score": 0.0,
+        "review": false
+      },
+      "v2": {
+        "score": 0.0,
+        "review": false
+      },
+      "v3": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      },
+      "v3_without_context": {
+        "suspicion": 0,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "insufficient_or_no_deviation",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "merchant_settlement",
+      "variant": 11,
+      "label": false,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 75,
+        "priority": 45,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 75,
+        "priority": 75,
+        "review": true,
+        "evidence_strength": "observed_network",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "review_onward_evidence",
+        "abstained": false,
+        "context_relief": 0
+      }
+    },
+    {
+      "kind": "concealed",
+      "variant": 11,
+      "label": true,
+      "v1": {
+        "score": 2.0,
+        "review": true
+      },
+      "v2": {
+        "score": 6.4035714285714285,
+        "review": true
+      },
+      "v3": {
+        "suspicion": 30,
+        "priority": 0,
+        "review": false,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 30
+      },
+      "v3_without_context": {
+        "suspicion": 30,
+        "priority": 30,
+        "review": true,
+        "evidence_strength": "behavioral_only",
+        "uncertainty": 0.5,
+        "sender_uncertainty": 0,
+        "recipient_uncertainty": 1.0,
+        "urgency": "routine",
+        "abstained": false,
+        "context_relief": 0
+      }
+    }
+  ],
+  "metrics": {
+    "v1": {
+      "tp": 36,
+      "fp": 36,
+      "tn": 12,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "false_positive_rate": 0.75,
+      "false_negative_rate": 0.0
+    },
+    "v2": {
+      "tp": 36,
+      "fp": 24,
+      "tn": 24,
+      "fn": 0,
+      "precision": 0.6,
+      "recall": 1.0,
+      "f1": 0.7499999999999999,
+      "false_positive_rate": 0.5,
+      "false_negative_rate": 0.0
+    },
+    "v3": {
+      "tp": 24,
+      "fp": 12,
+      "tn": 36,
+      "fn": 12,
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "f1": 0.6666666666666666,
+      "false_positive_rate": 0.25,
+      "false_negative_rate": 0.3333333333333333
+    },
+    "v3_without_context": {
+      "tp": 36,
+      "fp": 24,
+      "tn": 24,
+      "fn": 0,
+      "precision": 0.6,
+      "recall": 1.0,
+      "f1": 0.7499999999999999,
+      "false_positive_rate": 0.5,
+      "false_negative_rate": 0.0
+    }
+  },
+  "review_budget_positive_yield": {
+    "v1": {
+      "10": 0.5,
+      "20": 0.5,
+      "50": 0.5
+    },
+    "v2": {
+      "10": 0.6,
+      "20": 0.6,
+      "50": 0.6
+    },
+    "v3": {
+      "10": 1.0,
+      "20": 1.0,
+      "50": 0.54
+    }
+  },
+  "abstention_rate": 0.14285714285714285,
+  "runtime": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "processor": ""
+  },
+  "latency_ms": {
+    "p50": 4.197541999928944,
+    "p95": 6.043331999990187,
+    "p99": 9.360549999883006
+  }
+}

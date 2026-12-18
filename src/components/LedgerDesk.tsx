@@ -590,7 +590,7 @@ export function LedgerDesk() {
           <p>
             {persistent
               ? "Local investigation database · Imports persist across sessions."
-              : "Public demo · CSV processing runs in this browser tab. Reloading clears the ledger. The first load downloads the Python runtime."}
+              : "Public demo · CSV processing runs in this browser tab. Ledger and reviews are saved in this browser. The first load downloads the Python runtime."}
           </p>
         </header>
         <fieldset disabled={busy} className="space-y-4 border bg-white p-4">

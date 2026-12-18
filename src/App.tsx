@@ -1,3 +1,4 @@
+import { ContextIntelligencePage } from './components/ContextIntelligencePage';
 import { useCallback, useEffect, useState } from 'react';
 import { AppShell } from './components/AppShell';
 import { AuditTrailPage } from './components/AuditTrailPage';
@@ -99,6 +100,7 @@ export default function App() {
       onResetDemo={handleResetDemo}
       isResetting={isResetting}
     >
+      {activeScreen === 'context-intelligence' && <ContextIntelligencePage />}
       {activeScreen === 'overview' && (
         <OverviewPage
           cases={store.cases}
