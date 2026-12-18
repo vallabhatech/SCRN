@@ -29,16 +29,19 @@ import type {
   SubmitDispositionRequest,
   SubmitDispositionResponse,
   TypologyCandidate,
+  TypologyPolicySnapshot,
   TypologyStatus,
 } from '../types/scrn';
 import {
   buildEvidenceRequestRecommendations,
   computeDetectorMetricsForWindow,
+  evaluateTemporalComparison,
   filterAndSortCases,
   mapDispositionToCaseStatus,
   validateCandidateSubmission,
   validateDispositionInput,
   validateEvidenceRequestActionInput,
+  validateTypologyConditions,
 } from '../utils/scrnLogic.ts';
 
 const STORAGE_KEY = 'scrn_prototype_store_v1';
@@ -77,6 +80,20 @@ function saveStore(state: ScrnStoreState): void {
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function policySnapshot(candidate: TypologyCandidate): TypologyPolicySnapshot {
+  return {
+    version: candidate.version,
+    title: candidate.title,
+    description: candidate.description,
+    conditions: candidate.conditions.map((condition) => ({ ...condition })),
+    time_window: candidate.time_window,
+    exclusions: [...candidate.exclusions],
+    evidence_requirements: [...candidate.evidence_requirements],
+    rationale: candidate.rationale,
+    status: candidate.status,
+  };
 }
 
 function buildEntitySearchMap(cases: Case[]): Record<string, string> {
@@ -294,14 +311,42 @@ export function createWorkbench(read = loadStore, write = saveStore, pause = del
     if (input.title.trim().length < 5) {
       throw new Error('Candidate title must be at least 5 characters.');
     }
-    if (input.conditions.length === 0) {
-      throw new Error('Include at least one structured condition.');
+    const conditionCheck = validateTypologyConditions(input.conditions);
+    if (!conditionCheck.valid) throw new Error(conditionCheck.error);
+    if (!input.time_window.trim()) throw new Error('A bounded time window is required.');
+    if (!input.evidence_requirements.some((item) => item.trim())) {
+      throw new Error('Specify at least one evidence requirement.');
     }
-    if (input.rationale.trim().length < 8) {
-      throw new Error('Provide an investigative rationale (at least 8 characters).');
+    if (input.rationale.trim().length < 10) {
+      throw new Error('Provide an investigative rationale (at least 10 characters).');
     }
 
     const store = read();
+    let sourceDispositionId: string | undefined;
+    let sourceEvidenceIds: string[] = [];
+    let sourcePolicyVersion: string | undefined;
+    if (input.source_case_id) {
+      const sourceCase = store.cases.find((caseItem) => caseItem.id === input.source_case_id);
+      if (!sourceCase) throw new Error(`Source case ${input.source_case_id} was not found.`);
+      const latestDisposition = [...sourceCase.dispositions].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+      if (!latestDisposition || !['Confirm', 'Escalate', 'Dismiss'].includes(latestDisposition.action)) {
+        throw new Error('Record a final Confirm, Escalate, or Dismiss finding before creating a typology draft from this case.');
+      }
+      sourceEvidenceIds = sourceCase.evidence_records.map((evidence) => evidence.id);
+      if (sourceEvidenceIds.length === 0) throw new Error('The source case has no evidence references to cite.');
+      sourceDispositionId = latestDisposition.id;
+      const casePolicyAudit = store.audit_events.find((event) =>
+        event.target_type === 'case' && event.target_id === sourceCase.id && event.detector_version
+      );
+      const activePolicy = [...store.candidates]
+        .filter((policy) => policy.status === 'Shadow Mode' || policy.status === 'Approved (Demo Only)')
+        .sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0];
+      sourcePolicyVersion = casePolicyAudit?.detector_version ?? activePolicy?.version;
+      if (!sourcePolicyVersion) {
+        throw new Error('No audited detector policy version is available for this case; the draft cannot be attributed safely.');
+      }
+    }
+
     const now = new Date().toISOString();
     const nextNum = 210 + store.candidates.length;
     const candidate: TypologyCandidate = {
@@ -313,24 +358,27 @@ export function createWorkbench(read = loadStore, write = saveStore, pause = del
       created_at: now,
       updated_at: now,
       description: input.description.trim(),
-      conditions: input.conditions,
+      conditions: input.conditions.map((condition) => ({ ...condition })),
       time_window: input.time_window.trim(),
       exclusions: input.exclusions.filter((e) => e.trim().length > 0),
       evidence_requirements: input.evidence_requirements.filter((e) => e.trim().length > 0),
       rationale: input.rationale.trim(),
       source_case_id: input.source_case_id,
-      version_history: [
-        {
-          version: 'v1.0-draft',
-          timestamp: now,
-          actor: input.owner.trim() || 'Demo Analyst',
-          summary: input.source_case_id
-            ? `Draft created from reviewed case ${input.source_case_id}.`
-            : 'Draft created via structured Typology Lab form.',
-        },
-      ],
+      source_disposition_id: sourceDispositionId,
+      source_evidence_ids: sourceEvidenceIds,
+      source_policy_version: sourcePolicyVersion,
+      version_history: [],
       is_simulated: true,
     };
+    candidate.version_history.push({
+      version: candidate.version,
+      timestamp: now,
+      actor: candidate.owner,
+      policy_snapshot: policySnapshot(candidate),
+      summary: input.source_case_id
+        ? `Draft created from ${input.source_case_id} disposition ${sourceDispositionId}; cited ${sourceEvidenceIds.length} evidence record(s) and policy ${sourcePolicyVersion}.`
+        : 'Draft created via structured Typology Lab form.',
+    });
 
     const auditEvent: AuditEvent = {
       id: `AUD-SIM-${crypto.randomUUID()}`,
@@ -368,27 +416,56 @@ export function createWorkbench(read = loadStore, write = saveStore, pause = del
     if (existing.status !== 'Draft' && existing.status !== 'In Review') {
       throw new Error('Only Draft or In Review candidates can be edited directly.');
     }
+    if (updates.title !== undefined && updates.title.trim().length < 5) throw new Error('Candidate title must be at least 5 characters.');
+    if (updates.conditions !== undefined) {
+      const conditionCheck = validateTypologyConditions(updates.conditions);
+      if (!conditionCheck.valid) throw new Error(conditionCheck.error);
+    }
+    if (updates.time_window !== undefined && !updates.time_window.trim()) throw new Error('A bounded time window is required.');
+    if (updates.evidence_requirements !== undefined && updates.evidence_requirements.every((item) => !item.trim())) {
+      throw new Error('Specify at least one evidence requirement.');
+    }
 
     const now = new Date().toISOString();
     const nextVersionNum = existing.version_history.length + 1;
     const nextVersion = `v1.${nextVersionNum}-draft`;
+    const historyWithCurrentSnapshot = existing.version_history.some((entry) => entry.version === existing.version)
+      ? existing.version_history.map((entry) =>
+          entry.version === existing.version && !entry.policy_snapshot
+            ? { ...entry, policy_snapshot: policySnapshot(existing) }
+            : entry
+        )
+      : [
+          ...existing.version_history,
+          {
+            version: existing.version,
+            timestamp: existing.updated_at,
+            actor: existing.reviewer ?? existing.owner,
+            policy_snapshot: policySnapshot(existing),
+            summary: 'Legacy policy snapshot captured before the first versioned edit.',
+          },
+        ];
     const updated: TypologyCandidate = {
       ...existing,
       ...updates,
+      conditions: updates.conditions?.map((condition) => ({ ...condition })) ?? existing.conditions,
+      exclusions: updates.exclusions ? [...updates.exclusions] : existing.exclusions,
+      evidence_requirements: updates.evidence_requirements ? [...updates.evidence_requirements] : existing.evidence_requirements,
       version: nextVersion,
       updated_at: now,
       version_history: [
-        ...existing.version_history,
+        ...historyWithCurrentSnapshot,
         {
           version: nextVersion,
           timestamp: now,
           actor: 'Demo Analyst',
-          previous_conditions: existing.conditions,
+          previous_conditions: existing.conditions.map((condition) => ({ ...condition })),
           previous_version: existing.version,
           summary: 'Updated structured conditions or exclusions in Draft.',
         },
       ],
     };
+    updated.version_history[updated.version_history.length - 1].policy_snapshot = policySnapshot(updated);
 
     store.audit_events.unshift({
       id: crypto.randomUUID(), timestamp: now, target_type: 'candidate', target_id: candidateId,
@@ -413,12 +490,41 @@ export function createWorkbench(read = loadStore, write = saveStore, pause = del
     const idx = store.candidates.findIndex((c) => c.id === input.candidate_id);
     if (idx === -1) throw new Error(`Candidate ${input.candidate_id} not found.`);
     const existing = store.candidates[idx];
+    if (input.next_status === 'Shadow Mode' && existing.status !== 'In Review') {
+      throw new Error('A candidate must be submitted for review before entering Shadow Mode.');
+    }
+    if (input.next_status === 'Approved (Demo Only)' && existing.status !== 'Shadow Mode') {
+      throw new Error('Only a shadow-tested candidate can be approved.');
+    }
+    if (input.next_status === 'Rolled Back' && existing.status !== 'Approved (Demo Only)') {
+      throw new Error('Only an approved policy can be rolled back.');
+    }
 
-    if (input.next_status === 'In Review' || input.next_status === 'Approved (Demo Only)' || input.next_status === 'Shadow Mode') {
-      const check = validateCandidateSubmission(existing, input.reviewer, input.rationale);
-      if (!check.valid) {
-        throw new Error(check.error);
+    let approvalRun: ReplayRun | undefined;
+    const rollbackRun = input.next_status === 'Rolled Back'
+      ? store.replay_runs.find((run) => run.candidate_detector_id === existing.id)
+      : undefined;
+    if (input.next_status === 'Approved (Demo Only)') {
+      approvalRun = store.replay_runs.find((run) =>
+        run.candidate_detector_id === existing.id &&
+        run.candidate_version === existing.version &&
+        run.temporal_comparison
+      );
+      if (!approvalRun?.temporal_comparison?.gate.passed) {
+        const reasons = approvalRun?.temporal_comparison?.gate.reasons ?? [
+          'No held-out temporal comparison exists for the current policy version.',
+        ];
+        throw new Error(`Promotion blocked: ${reasons.join(' ')}`);
       }
+    }
+
+    if (
+      input.next_status === 'In Review' ||
+      input.next_status === 'Approved (Demo Only)' ||
+      input.next_status === 'Shadow Mode'
+    ) {
+      const check = validateCandidateSubmission(existing, input.reviewer, input.rationale);
+      if (!check.valid) throw new Error(check.error);
     } else if (input.rationale.trim().length < 8) {
       throw new Error('A rationale (at least 8 characters) is required for status transitions.');
     }
@@ -431,24 +537,57 @@ export function createWorkbench(read = loadStore, write = saveStore, pause = del
           ? 'approved-demo'
           : input.next_status.toLowerCase().replace(/[^a-z]+/g, '-');
     const nextVersion = `v${existing.version_history.length + 1}.0-${statusSuffix}`;
-
+    const previousSnapshot = input.next_status === 'Rolled Back'
+      ? ([...existing.version_history].reverse().find((entry) => entry.version !== existing.version && entry.policy_snapshot)?.policy_snapshot
+        ?? policySnapshot(existing))
+      : undefined;
+    const historyWithCurrentSnapshot = existing.version_history.some((entry) => entry.version === existing.version)
+      ? existing.version_history.map((entry) =>
+          entry.version === existing.version && !entry.policy_snapshot
+            ? { ...entry, policy_snapshot: policySnapshot(existing) }
+            : entry
+        )
+      : [
+          ...existing.version_history,
+          {
+            version: existing.version,
+            timestamp: existing.updated_at,
+            actor: existing.reviewer ?? existing.owner,
+            policy_snapshot: policySnapshot(existing),
+            summary: 'Legacy policy snapshot captured before the first versioned transition.',
+          },
+        ];
+    const restoredPolicy = previousSnapshot ? {
+      title: previousSnapshot.title,
+      description: previousSnapshot.description,
+      conditions: previousSnapshot.conditions.map((condition) => ({ ...condition })),
+      time_window: previousSnapshot.time_window,
+      exclusions: [...previousSnapshot.exclusions],
+      evidence_requirements: [...previousSnapshot.evidence_requirements],
+    } : {};
     const updated: TypologyCandidate = {
       ...existing,
+      ...restoredPolicy,
       status: input.next_status,
       reviewer: input.reviewer.trim() || existing.reviewer,
       rationale: input.rationale.trim(),
       version: nextVersion,
       updated_at: now,
       version_history: [
-        ...existing.version_history,
+        ...historyWithCurrentSnapshot,
         {
           version: nextVersion,
           timestamp: now,
           actor: input.actor || input.reviewer || 'Demo Reviewer',
-          summary: `Transitioned to ${input.next_status}: ${input.rationale.trim()}`,
+          rollback_from_version: previousSnapshot?.version,
+          policy_snapshot: undefined,
+          summary: input.next_status === 'Rolled Back'
+            ? `Rolled back to ${previousSnapshot?.version ?? 'the last available policy state'}: ${input.rationale.trim()}`
+            : `Transitioned to ${input.next_status}: ${input.rationale.trim()}`,
         },
       ],
     };
+    updated.version_history[updated.version_history.length - 1].policy_snapshot = policySnapshot(updated);
 
     const auditEvent: AuditEvent = {
       id: `AUD-SIM-${crypto.randomUUID()}`,
@@ -457,8 +596,13 @@ export function createWorkbench(read = loadStore, write = saveStore, pause = del
       target_type: 'candidate',
       target_id: existing.id,
       action: `Candidate Status -> ${input.next_status}`,
-      rationale: input.rationale.trim(),
+      rationale: input.next_status === 'Approved (Demo Only)' && approvalRun
+        ? `${input.rationale.trim()} Approved against held-out replay ${approvalRun.id}; label coverage ${approvalRun.temporal_comparison?.label_coverage_pct}% and fixed review budget ${approvalRun.temporal_comparison?.review_budget}.`
+        : input.next_status === 'Rolled Back' && rollbackRun
+          ? `${input.rationale.trim()} Historical replay ${rollbackRun.id} is retained unchanged.`
+          : input.rationale.trim(),
       detector_version: nextVersion,
+      related_replay_id: approvalRun?.id ?? rollbackRun?.id,
       is_simulated: true,
     };
 
@@ -488,14 +632,26 @@ export function createWorkbench(read = loadStore, write = saveStore, pause = del
       'split-fanout-path': buildCaseForScenario('split-fanout-path'),
     };
 
+    // Use persisted dispositions for evaluation labels, but never feed them to detector features.
+    for (const storedCase of store.cases) {
+      allCasesByScenario[storedCase.scenario_id] = storedCase;
+    }
     const baselineMetrics = computeDetectorMetricsForWindow(baseline, windowFixture, allCasesByScenario);
     const candidateMetrics = computeDetectorMetricsForWindow(candidate, windowFixture, allCasesByScenario);
+    const temporalComparison = evaluateTemporalComparison(Object.values(allCasesByScenario), baseline, candidate);
+    const baselinePolicy = policySnapshot(baseline);
+    const candidatePolicy = policySnapshot(candidate);
     const now = new Date().toISOString();
 
     const replayRun: ReplayRun = {
       id: `REP-SIM-${crypto.randomUUID()}`,
       baseline_detector_id: baseline.id,
       candidate_detector_id: candidate.id,
+      baseline_version: baseline.version,
+      candidate_version: candidate.version,
+      baseline_policy: baselinePolicy,
+      candidate_policy: candidatePolicy,
+      temporal_comparison: temporalComparison,
       window_id: windowFixture.id,
       ran_at: now,
       status: 'Completed (Shadow Mode)',
@@ -505,6 +661,7 @@ export function createWorkbench(read = loadStore, write = saveStore, pause = del
         'Versions: ' + baseline.version + ' / ' + candidate.version,
         'Baseline matches: ' + (baselineMetrics.matched_case_ids?.join(', ') || 'none'),
         'Candidate matches: ' + (candidateMetrics.matched_case_ids?.join(', ') || 'none'),
+        `Held-out temporal comparison: ${temporalComparison.candidate.positive_yield}/${temporalComparison.review_budget} positive yield; label coverage ${temporalComparison.label_coverage_pct}%; gate ${temporalComparison.gate.passed ? 'passed' : 'blocked'}.`,
         'Candidate remains in Shadow Mode; replay never executes enforcement or live payment actions.',
       ],
       is_simulated: true,

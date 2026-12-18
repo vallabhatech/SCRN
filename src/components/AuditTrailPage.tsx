@@ -70,6 +70,7 @@ export function AuditTrailPage({ auditEvents }: AuditTrailPageProps) {
                   <th className="py-3 px-4">Case / Candidate ID</th>
                   <th className="py-3 px-4">Action</th>
                   <th className="py-3 px-4">Detector Ver.</th>
+                  <th className="py-3 px-4">Replay Ref.</th>
                   <th className="py-3 px-4">Rationale</th>
                 </tr>
               </thead>
@@ -93,6 +94,9 @@ export function AuditTrailPage({ auditEvents }: AuditTrailPageProps) {
                       </td>
                       <td className="py-3 px-4 font-mono text-slate-600 whitespace-nowrap">
                         {ev.detector_version ?? '—'}
+                      </td>
+                      <td className="py-3 px-4 font-mono text-slate-600 whitespace-nowrap">
+                        {ev.related_replay_id ?? '—'}
                       </td>
                       <td className="py-3 px-4 text-slate-700 max-w-md">{ev.rationale}</td>
                     </tr>

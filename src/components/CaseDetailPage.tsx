@@ -145,6 +145,8 @@ export function CaseDetailPage({
 
   const { caseItem, customer, accounts, devices, ips, counterparties, cashOuts, transactions, incidentReports } = bundle;
   const primaryAccount = accounts.find((a) => a.id === caseItem.primary_account_id);
+  const latestDisposition = [...caseItem.dispositions].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  const canCreateCandidate = Boolean(latestDisposition && ['Confirm', 'Escalate', 'Dismiss'].includes(latestDisposition.action));
   const createdFmt = formatUtcToLocal(caseItem.created_at);
   const updatedFmt = formatUtcToLocal(caseItem.updated_at);
 
@@ -220,11 +222,16 @@ export function CaseDetailPage({
         <button
           type="button"
           onClick={() => onCreateCandidateFromCase(caseItem)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 transition-colors whitespace-nowrap"
+          disabled={!canCreateCandidate}
+          title={!canCreateCandidate ? 'Record a final Confirm, Escalate, or Dismiss disposition before drafting a typology.' : 'Create a draft with cited case evidence and policy provenance.'}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
         >
           <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Create Draft Candidate from Pattern</span>
         </button>
+        {!canCreateCandidate && (
+          <p className="text-xs text-slate-500">Record a final Confirm, Escalate, or Dismiss finding to use this case as policy evidence.</p>
+        )}
       </div>
 
       {/* Case Summary Header */}

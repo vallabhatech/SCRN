@@ -352,6 +352,18 @@ export function TypologyLabPage({
                 </button>
               </div>
 
+              {seedFromCase && (
+                <div className="rounded-md border border-blue-200 bg-blue-50/50 p-3 text-xs text-slate-700 space-y-1">
+                  <p><strong>Source case:</strong> <span className="font-mono">{seedFromCase.id}</span></p>
+                  <p><strong>Recorded finding:</strong> {seedFromCase.dispositions[0]?.action ?? 'Missing'} · <span className="font-mono">{seedFromCase.dispositions[0]?.id ?? 'No disposition'}</span></p>
+                  <p><strong>Evidence to cite:</strong> {seedFromCase.evidence_records.length} case evidence records</p>
+                  <p className="text-slate-600">The saved draft captures the case's latest audited detector-policy version and evidence IDs.</p>
+                  <ul className="list-disc list-inside font-mono text-slate-600">
+                    {seedFromCase.evidence_records.map((item) => <li key={item.id}>{item.id}</li>)}
+                  </ul>
+                </div>
+              )}
+
               <div>
                 <label htmlFor="cand-title" className="block text-xs font-medium text-slate-700 mb-1">
                   Candidate Title
@@ -566,6 +578,24 @@ export function TypologyLabPage({
                     <span className="font-mono text-slate-700">{selectedCandidate.source_case_id}</span>
                   </div>
                 )}
+                {selectedCandidate.source_disposition_id && (
+                  <div>
+                    <span className="font-semibold text-slate-700">Source Finding: </span>
+                    <span className="font-mono text-slate-700">{selectedCandidate.source_disposition_id}</span>
+                  </div>
+                )}
+                {selectedCandidate.source_policy_version && (
+                  <div>
+                    <span className="font-semibold text-slate-700">Source Policy Version: </span>
+                    <span className="font-mono text-slate-700">{selectedCandidate.source_policy_version}</span>
+                  </div>
+                )}
+                {selectedCandidate.source_evidence_ids?.length ? (
+                  <div className="sm:col-span-2">
+                    <span className="font-semibold text-slate-700">Cited Case Evidence: </span>
+                    <span className="font-mono text-slate-600">{selectedCandidate.source_evidence_ids.join(', ')}</span>
+                  </div>
+                ) : null}
               </div>
 
               <div>

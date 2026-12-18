@@ -14,6 +14,8 @@ import type {
   ReviewPriority,
   Transaction,
   TypologyCandidate,
+  TemporalComparison,
+  TemporalPolicyMetrics,
 } from '../types/scrn';
 
 export function formatInrMinor(amountMinor: number, includeDemoSuffix = false): string {
@@ -468,6 +470,44 @@ export function evaluateEvidenceRequestHoldout(
   };
 }
 
+const ALLOWED_CONDITION_FIELDS = new Set([
+  'amount_minor',
+  'amount_vs_90d_median',
+  'recipient_prior_tx_count',
+  'device_age_hours',
+  'recipient_onward_ratio_30m',
+  'prior_recipient_onward_ratio_60m',
+  'incident_report_delay_hours',
+  'fanout_branch_count',
+  'downstream_cashout_or_device_link',
+]);
+const ALLOWED_CONDITION_OPERATORS = new Set(['>=', '<=', '==', 'Present within']);
+
+export function validateTypologyConditions(
+  conditions: TypologyCandidate['conditions']
+): { valid: boolean; error?: string } {
+  if (!Array.isArray(conditions) || conditions.length === 0) {
+    return { valid: false, error: 'At least one structured condition is required.' };
+  }
+  for (const condition of conditions) {
+    if (!condition || !ALLOWED_CONDITION_FIELDS.has(condition.field)) {
+      return { valid: false, error: 'A condition uses an unsupported detection feature.' };
+    }
+    if (!ALLOWED_CONDITION_OPERATORS.has(condition.operator)) {
+      return { valid: false, error: 'A condition uses an unsupported comparison operator.' };
+    }
+    const threshold = typeof condition.value === 'string'
+      ? condition.field === 'downstream_cashout_or_device_link' && condition.value.startsWith('Present')
+        ? condition.value.match(/[0-9]+(?:[.][0-9]+)?/)
+        : condition.value.match(/^-?[0-9]+(?:[.][0-9]+)?/)
+      : null;
+    if (!threshold || !Number.isFinite(Number(threshold[0])) || Number(threshold[0]) < 0) {
+      return { valid: false, error: 'Each condition requires a non-negative numeric threshold.' };
+    }
+  }
+  return { valid: true };
+}
+
 export function validateCandidateSubmission(
   candidate: Pick<TypologyCandidate, 'title' | 'conditions' | 'time_window' | 'evidence_requirements'>,
   reviewer: string,
@@ -476,9 +516,8 @@ export function validateCandidateSubmission(
   if (candidate.title.trim().length < 5) {
     return { valid: false, error: 'Candidate title must be at least 5 characters.' };
   }
-  if (candidate.conditions.length === 0) {
-    return { valid: false, error: 'At least one structured condition is required.' };
-  }
+  const conditionCheck = validateTypologyConditions(candidate.conditions);
+  if (!conditionCheck.valid) return conditionCheck;
   if (candidate.time_window.trim().length === 0) {
     return { valid: false, error: 'A bounded time window is required.' };
   }
@@ -497,6 +536,137 @@ export function validateCandidateSubmission(
   return { valid: true };
 }
 
+export const MINIMUM_LABEL_COVERAGE_PCT = 80;
+
+function policyMatchesCase(detector: TypologyCandidate, caseItem: Case): boolean {
+  // Detection features are computed without consulting analyst dispositions or evaluation labels.
+  let values: Record<string, number | undefined>;
+  try {
+    values = caseFeatures(caseItem).values;
+  } catch {
+    return false;
+  }
+  return detector.conditions.length > 0 && detector.conditions.every((rule) => {
+    const actual = values[rule.field];
+    const threshold = rule.value.match(/-?[0-9]+(?:[.][0-9]+)?/);
+    if (actual == null || !threshold) return false;
+    const value = Number(threshold[0]);
+    if (!Number.isFinite(value)) return false;
+    if (
+      rule.operator === 'Present within' ||
+      (rule.field === 'downstream_cashout_or_device_link' && rule.value.startsWith('Present'))
+    ) return actual >= 0 && actual <= value;
+    if (rule.operator === '>=') return actual >= value;
+    if (rule.operator === '<=') return actual <= value;
+    return rule.operator === '==' && actual === value;
+  });
+}
+
+function latestCaseLabel(caseItem: Case): boolean | null {
+  const latest = [...caseItem.dispositions].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  if (!latest) return null;
+  if (latest.action === 'Confirm' || latest.action === 'Escalate') return true;
+  if (latest.action === 'Dismiss') return false;
+  return null;
+}
+
+function evaluateAtFixedBudget(
+  detector: TypologyCandidate,
+  holdout: Case[],
+  reviewBudget: number
+): TemporalPolicyMetrics {
+  const selected = holdout
+    .filter((caseItem) => policyMatchesCase(detector, caseItem))
+    .sort((a, b) =>
+      PRIORITY_RANK[b.review_priority] - PRIORITY_RANK[a.review_priority] ||
+      b.evidence_records.length - a.evidence_records.length ||
+      b.signals.length - a.signals.length ||
+      a.id.localeCompare(b.id)
+    )
+    .slice(0, reviewBudget);
+  const selectedIds = new Set(selected.map((caseItem) => caseItem.id));
+  const positiveYield = selected.filter((caseItem) => latestCaseLabel(caseItem) === true).length;
+  const falseAlerts = selected.filter((caseItem) => latestCaseLabel(caseItem) === false).length;
+  const missedPositiveCaseIds = holdout
+    .filter((caseItem) => latestCaseLabel(caseItem) === true && !selectedIds.has(caseItem.id))
+    .map((caseItem) => caseItem.id)
+    .sort();
+  return {
+    selected_case_ids: selected.map((caseItem) => caseItem.id),
+    positive_yield: positiveYield,
+    positive_yield_pct: reviewBudget ? Math.round((positiveYield / reviewBudget) * 100) : 0,
+    false_alerts: falseAlerts,
+    unlabelled_selected: selected.filter((caseItem) => latestCaseLabel(caseItem) === null).length,
+    missed_positive_case_ids: missedPositiveCaseIds,
+  };
+}
+
+/**
+ * Splits the cases chronologically (oldest 60% for development, newest 40% for
+ * held-out evaluation), then compares both policies at the same fixed queue budget.
+ * Dispositions are read only after detector matches are computed and only score the
+ * evaluation; they are never detector inputs.
+ */
+export function evaluateTemporalComparison(
+  cases: Case[],
+  baseline: TypologyCandidate,
+  candidate: TypologyCandidate
+): TemporalComparison {
+  const ordered = [...cases].sort((a, b) =>
+    Date.parse(a.created_at) - Date.parse(b.created_at) || a.id.localeCompare(b.id)
+  );
+  const splitAt = Math.min(Math.max(1, Math.floor(ordered.length * 0.6)), Math.max(0, ordered.length - 2));
+  const train = ordered.slice(0, splitAt);
+  const holdout = ordered.slice(splitAt);
+  const reviewBudget = holdout.length ? Math.max(1, Math.ceil(holdout.length * 0.5)) : 0;
+  const labelledCases = holdout.filter((caseItem) => latestCaseLabel(caseItem) !== null).length;
+  const labelCoveragePct = holdout.length ? Math.round((labelledCases / holdout.length) * 100) : 0;
+  const baselineMetrics = evaluateAtFixedBudget(baseline, holdout, reviewBudget);
+  const candidateMetrics = evaluateAtFixedBudget(candidate, holdout, reviewBudget);
+  const baselineSelected = new Set(baselineMetrics.selected_case_ids);
+  const candidateSelected = new Set(candidateMetrics.selected_case_ids);
+  const positiveCaseIds = new Set(
+    holdout.filter((caseItem) => latestCaseLabel(caseItem) === true).map((caseItem) => caseItem.id)
+  );
+  const gainedCaseIds = [...candidateSelected].filter((id) => !baselineSelected.has(id)).sort();
+  const regressionCaseIds = [...baselineSelected]
+    .filter((id) => positiveCaseIds.has(id) && !candidateSelected.has(id))
+    .sort();
+  const reasons: string[] = [];
+  if (train.length === 0) reasons.push('No earlier training period is available for a temporal holdout.');
+  if (holdout.length < 2) reasons.push('At least two held-out cases are required.');
+  if (labelCoveragePct < MINIMUM_LABEL_COVERAGE_PCT) {
+    reasons.push(`Label coverage is ${labelCoveragePct}% (minimum ${MINIMUM_LABEL_COVERAGE_PCT}%).`);
+  }
+  if (regressionCaseIds.length) {
+    reasons.push(`Candidate loses previously surfaced positive case(s): ${regressionCaseIds.join(', ')}.`);
+  }
+  if (candidateMetrics.positive_yield < baselineMetrics.positive_yield) {
+    reasons.push('Candidate positive yield is lower than the baseline at the same review budget.');
+  }
+  if (candidateMetrics.false_alerts > baselineMetrics.false_alerts) {
+    reasons.push('Candidate produces more dismissed cases than the baseline at the same review budget.');
+  }
+  return {
+    train_case_ids: train.map((caseItem) => caseItem.id),
+    holdout_case_ids: holdout.map((caseItem) => caseItem.id),
+    train_end_utc: train[train.length - 1]?.created_at,
+    holdout_start_utc: holdout[0]?.created_at,
+    review_budget: reviewBudget,
+    labelled_cases: labelledCases,
+    label_coverage_pct: labelCoveragePct,
+    baseline: baselineMetrics,
+    candidate: candidateMetrics,
+    gained_case_ids: gainedCaseIds,
+    regression_case_ids: regressionCaseIds,
+    gate: {
+      passed: reasons.length === 0,
+      minimum_label_coverage_pct: MINIMUM_LABEL_COVERAGE_PCT,
+      reasons,
+    },
+  };
+}
+
 export function computeDetectorMetricsForWindow(
   detector: TypologyCandidate, windowFixture: ReplayWindowFixture, cases: Record<DemoScenarioId, Case>
 ): ReplayMetrics {
@@ -508,7 +678,7 @@ export function computeDetectorMetricsForWindow(
     const {values, first} = caseFeatures(c);
     const matched = detector.conditions.length > 0 && detector.conditions.every(rule => {
       const actual = values[rule.field];
-      const threshold = rule.value.match(/-?\d+(?:\.\d+)?/);
+    const threshold = rule.value.match(/-?[0-9]+(?:[.][0-9]+)?/);
       if (actual == null || !threshold) return false;
       const n = Number(threshold[0]);
       if (rule.operator === 'Present within' || (rule.field === 'downstream_cashout_or_device_link' && rule.value.startsWith('Present'))) return actual >= 0 && actual <= n;

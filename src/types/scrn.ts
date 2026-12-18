@@ -235,6 +235,7 @@ export interface AuditEvent {
   action: string;
   rationale: string;
   detector_version?: string;
+  related_replay_id?: string;
   is_simulated: true;
 }
 
@@ -244,9 +245,23 @@ export interface TypologyCondition {
   value: string;
 }
 
+export interface TypologyPolicySnapshot {
+  version: string;
+  title: string;
+  description: string;
+  conditions: TypologyCondition[];
+  time_window: string;
+  exclusions: string[];
+  evidence_requirements: string[];
+  rationale: string;
+  status?: TypologyStatus;
+}
+
 export interface TypologyVersionEntry {
   previous_conditions?: TypologyCondition[];
   previous_version?: string;
+  policy_snapshot?: TypologyPolicySnapshot;
+  rollback_from_version?: string;
   version: string;
   timestamp: string;
   actor: string;
@@ -269,6 +284,9 @@ export interface TypologyCandidate {
   evidence_requirements: string[];
   rationale: string;
   source_case_id?: string;
+  source_disposition_id?: string;
+  source_evidence_ids?: string[];
+  source_policy_version?: string;
   last_replay_summary?: string;
   version_history: TypologyVersionEntry[];
   is_simulated: true;
@@ -293,10 +311,45 @@ export interface ReplayMetrics {
   is_computed_from_fixtures: boolean;
 }
 
+export interface TemporalPolicyMetrics {
+  selected_case_ids: string[];
+  positive_yield: number;
+  positive_yield_pct: number;
+  false_alerts: number;
+  unlabelled_selected: number;
+  missed_positive_case_ids: string[];
+}
+
+export interface TemporalPromotionGate {
+  passed: boolean;
+  minimum_label_coverage_pct: number;
+  reasons: string[];
+}
+
+export interface TemporalComparison {
+  train_case_ids: string[];
+  holdout_case_ids: string[];
+  train_end_utc?: string;
+  holdout_start_utc?: string;
+  review_budget: number;
+  labelled_cases: number;
+  label_coverage_pct: number;
+  baseline: TemporalPolicyMetrics;
+  candidate: TemporalPolicyMetrics;
+  gained_case_ids: string[];
+  regression_case_ids: string[];
+  gate: TemporalPromotionGate;
+}
+
 export interface ReplayRun {
   id: string;
   baseline_detector_id: string;
   candidate_detector_id: string;
+  baseline_version?: string;
+  candidate_version?: string;
+  baseline_policy?: TypologyPolicySnapshot;
+  candidate_policy?: TypologyPolicySnapshot;
+  temporal_comparison?: TemporalComparison;
   window_id: string;
   ran_at: string;
   status: 'Completed (Shadow Mode)';
