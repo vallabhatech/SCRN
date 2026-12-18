@@ -17,7 +17,7 @@ export type DemoScenarioId =
   | 'delayed-incident-report'
   | 'split-fanout-path';
 
-export type ScreenId =
+export type ScreenId = 'context-intelligence'
   | 'overview'
   | 'queue'
   | 'case-detail'

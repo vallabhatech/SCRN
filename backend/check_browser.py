@@ -79,4 +79,19 @@ with sync_playwright() as p:
             pg.get_by_role("status").inner_text(),
             pg.get_by_text("candidates qualify for review.", exact=False).inner_text(),
         )
+    pg.goto(base + "/")
+    for section in ("Case queue", "Open case", "Typology lab", "Replay & evaluation", "Activity record", "Scenario room", "Operations desk"):
+        pg.get_by_role("button", name=section, exact=True).first.click()
+        assert pg.locator("main").inner_text().strip(), section
+    pg.get_by_role("button", name="Context intelligence", exact=True).click()
+    pg.get_by_role("button", name="Compare V1 / V2 / V3", exact=True).click()
+    pg.get_by_text("Completed shadow evaluation for target.", exact=True).wait_for(timeout=60000)
+    pg.get_by_text("Routine priority", exact=True).wait_for()
+    pg.get_by_label("Synthetic scenario", exact=True).select_option("onward")
+    pg.get_by_role("button", name="Compare V1 / V2 / V3", exact=True).click()
+    pg.get_by_text("Human review", exact=True).wait_for(timeout=60000)
+    pg.get_by_label("Synthetic scenario", exact=True).select_option("cold_start")
+    pg.get_by_role("button", name="Compare V1 / V2 / V3", exact=True).click()
+    pg.get_by_text("Abstain · insufficient history", exact=True).wait_for(timeout=60000)
+    print("Every workbench section and V3 cashback / cash-out / cold-start browser flow passed.")
     browser.close()

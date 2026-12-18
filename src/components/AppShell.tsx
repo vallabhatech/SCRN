@@ -37,6 +37,7 @@ const NAV_GROUPS: Array<{
   {
     label: 'Detection work',
     items: [
+      { id: 'context-intelligence', label: 'Context intelligence', icon: GitCompare },
       { id: 'typology-lab', label: 'Typology lab', icon: FlaskConical },
       { id: 'replay', label: 'Replay & evaluation', icon: GitCompare },
       { id: 'simulator', label: 'Scenario room', icon: Activity },
@@ -49,6 +50,7 @@ const NAV_GROUPS: Array<{
 ];
 
 const SCREEN_TITLES: Record<ScreenId, string> = {
+  'context-intelligence': 'Context intelligence',
   overview: 'Operations desk',
   queue: 'Case queue',
   'case-detail': 'Investigation',

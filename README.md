@@ -1,3 +1,11 @@
+## V3 contextual intelligence (shadow prototype)
+
+Open **Context intelligence** in the workbench to compare verified student cashback, suspicious recipient cash-out, unverified claims, cold starts and benign settlement limitations. V1/V2 are preserved. Both browser and local API run the same Python V3 code. Custom synthetic CSVs are supported.
+
+[Implementation, API, schema, operations, limitations and demo script](docs/V3_IMPLEMENTATION.md) · [Synthetic evaluation JSON](experiments/results/contextual.json) · [Architecture decision](docs/decisions/ADR-0006-contextual-shadow-slice.md)
+
+No AWS or paid API is needed. `docker compose up --build -d` starts the local API, PostgreSQL, Redis and a single Celery worker. The API is unauthenticated and loopback-only; do not expose it to private banking data or shared users.
+
 # Scam-to-Cashout Response Network
 
 **Challenge:** Virtusa Jatayu Season 6 — Use Case 2: Forward Deployed Engineering, Behavioral Fraud Intelligence  

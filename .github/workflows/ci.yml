@@ -1,6 +1,7 @@
-name: Frontend CI
+name: SCRN validation
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -59,6 +60,10 @@ jobs:
       - run: node --test src/utils/*.test.ts
       - run: docker compose up --build -d
       - run: curl --retry 20 --retry-delay 1 --retry-all-errors --fail http://localhost:8000/openapi.json > /dev/null
+      - run: python -m pip install -r backend/requirements.txt httpx==0.28.1
+      - run: python -m compileall -q backend
+      - run: python -m unittest backend.test_contextual
+      - run: python backend/check_contextual.py
       - run: python -m unittest backend.test_discovery
       - name: Test incremental ingestion, rollback, and SQLite migrations
         run: python -m unittest backend.test_incremental_ingestion
@@ -84,7 +89,7 @@ jobs:
         run: python -m unittest experiments.test_reproducibility
 
   ledger-scale-benchmark:
-    name: PostgreSQL ledger throughput (10k / 100k / 1M)
+    name: PostgreSQL ledger throughput smoke
     runs-on: ubuntu-latest
     timeout-minutes: 45
     services:
@@ -110,16 +115,18 @@ jobs:
           python-version: "3.12"
       - name: Install backend database dependencies
         run: python -m pip install -r backend/requirements.txt
+      - name: Run contextual regression benchmark
+        run: python -m experiments.contextual_benchmark --output benchmark-results/contextual.json
       - name: Run incremental PostgreSQL throughput benchmarks
         run: |
           python -m backend.benchmark_ingestion \
-            --counts 10000 100000 1000000 \
+            --counts ${{ github.event_name == 'workflow_dispatch' && '10000 100000 1000000' || '10000' }} \
             --batch-size 10000 \
             --output benchmark-results/ledger-ingestion.json
       - name: Publish machine-specific benchmark report
         uses: actions/upload-artifact@v4
         with:
           name: ledger-ingestion-benchmark
-          path: benchmark-results/ledger-ingestion.json
+          path: benchmark-results/*.json
           if-no-files-found: error
           retention-days: 30

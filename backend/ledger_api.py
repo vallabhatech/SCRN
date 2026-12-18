@@ -1,9 +1,9 @@
 import json
+from datetime import datetime, timezone
 from fastapi import APIRouter, Body, HTTPException
-
 from .migrations import migrate
-from .services.discovery import collect, discover, detail
 from .services.ingestion import MAX_IMPORT_BYTES, ingest_csv
+from .services.discovery import collect, discover, detail
 from .services.case_record import (
     RevisionConflict,
     append_case_revision,
@@ -16,7 +16,6 @@ router = APIRouter()
 
 
 def schema(db, parameter):
-    """Apply transactional schema migrations; safe for old populated workspaces."""
     migrate(db, parameter)
     for sql in (
         "CREATE TABLE IF NOT EXISTS ledger_events(home TEXT,tx_id TEXT,event_time TEXT NOT NULL,observed_at TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(home,tx_id))",
@@ -70,12 +69,10 @@ def schema(db, parameter):
                 )
 
 
-def objects(db, table, col, home, parameter):
+def objects(db, table, col, home, p):
     return [
         json.loads(row[0])
-        for row in db.execute(
-            f"SELECT {col} FROM {table} WHERE home={parameter}", (home,)
-        )
+        for row in db.execute(f"SELECT {col} FROM {table} WHERE home={p}", (home,))
     ]
 
 
@@ -132,90 +129,28 @@ def create_routes(transaction):
         received_at: str = "",
         csv_text: str = Body(media_type="text/csv"),
     ):
-        if len(csv_text.encode("utf-8")) > MAX_IMPORT_BYTES:
+        if len(csv_text) > 8_000_000:
             raise HTTPException(413, "Use a slice below 8 MB")
         try:
-            with transaction() as (db, parameter):
-                return ingest_csv(
-                    db, parameter, home, source, received_at, csv_text
-                )
             with transaction() as (db, p):
                 schema(db, p)
-                existing = objects(db, "ledger_events", "payload", home, p)
-                new, receipt = collect(existing, csv_text, home, source, received_at)
-                if new:
-                    cur = db.cursor()
-                    cur.executemany(
-                        "INSERT INTO ledger_events VALUES (" + ",".join([p] * 5) + ")",
-                        [
-                            (
-                                home,
-                                e["tx_id"],
-                                e["event_time"],
-                                e["observed_at"],
-                                json.dumps(e),
-                            )
-                            for e in new
-                        ],
-                    )
-                    cases, profiles = discover(existing + new, home)
-                    db.execute(f"DELETE FROM account_profiles WHERE home={p}", (home,))
-                    cur.executemany(
-                        f"INSERT INTO account_profiles VALUES ({p},{p},{p})",
-                        [
-                            (home, json.dumps(k), json.dumps(v))
-                            for k, v in profiles.items()
-                        ],
-                    )
+                receipt = ingest_csv(db, p, home, source, received_at, csv_text)
+                if receipt["accepted"]:
+                    # Case snapshots use the complete visible path, including late partner bridges.
+                    events = objects(db, "ledger_events", "payload", home, p)
                     now = datetime.now(timezone.utc).isoformat()
                     reason = "PARTNER_DISCLOSURE" if receipt["partner_received_at"] else "LEDGER_IMPORT"
-                    # Keep every stable case ID; only the current projection changes.
-                    previous_cases = objects(db, "discovered_cases", "payload", home, p)
-                    current_ids = {item["id"] for item in cases}
-                    for previous in previous_cases:
-                        previous["active"] = previous["id"] in current_ids
-                        db.execute(
-                            f"UPDATE discovered_cases SET payload={p} WHERE home={p} AND id={p}",
-                            (json.dumps(previous), home, previous["id"]),
-                        )
-                        if previous["id"] not in current_ids:
-                            snapshot = detail(existing + new, home, previous)
-                            snapshot["active"] = False
-                            append_revision(
-                                db, p, home, previous["id"], snapshot, now, "RETRACE"
-                            )
-                    for case_item in cases:
-                        current = {**case_item, "active": True}
-                        exists = db.execute(
-                            f"SELECT 1 FROM discovered_cases WHERE home={p} AND id={p}",
-                            (home, case_item["id"]),
-                        ).fetchone()
-                        if exists:
-                            db.execute(
-                                f"UPDATE discovered_cases SET payload={p} WHERE home={p} AND id={p}",
-                                (json.dumps(current), home, case_item["id"]),
-                            )
-                        else:
-                            db.execute(
-                                f"INSERT INTO discovered_cases VALUES ({p},{p},{p})",
-                                (home, case_item["id"], json.dumps(current)),
-                            )
-                        snapshot = detail(existing + new, home, case_item)
+                    for item in objects(db, "discovered_cases", "payload", home, p):
+                        snapshot = detail(events, home, item)
                         snapshot["active"] = True
-                        append_revision(
-                            db, p, home, case_item["id"], snapshot, now, reason
-                        )
-                    db.execute(
-                        f"INSERT INTO ledger_audit VALUES ({p},{p},{p})",
-                        (home, now, json.dumps(receipt)),
-                    )
+                        append_revision(db, p, home, item["id"], snapshot, now, reason)
                 return receipt
         except (ValueError, KeyError) as exc:
             raise HTTPException(422, str(exc)) from exc
 
     @router.post("/api/discovery-compare")
     def compare(home: str, csv_text: str = Body(media_type="text/csv")):
-        if len(csv_text.encode("utf-8")) > MAX_IMPORT_BYTES:
+        if len(csv_text) > 8_000_000:
             raise HTTPException(413, "Use a slice below 8 MB")
         try:
             rows, _ = collect([], csv_text, home, home, "")
@@ -225,13 +160,6 @@ def create_routes(transaction):
 
     @router.get("/api/discovery")
     def queue(home: str):
-        with transaction() as (db, parameter):
-            schema(db, parameter)
-            return {
-                "cases": sorted(
-                    objects(db, "discovered_cases", "payload", home, parameter),
-                    key=lambda case: (-case["score"], case["id"]),
-                ),
         with transaction() as (db, p):
             schema(db, p)
             cases = objects(db, "discovered_cases", "payload", home, p)
@@ -248,8 +176,7 @@ def create_routes(transaction):
                 "audit": [
                     json.loads(row[0])
                     for row in db.execute(
-                        f"SELECT payload FROM ledger_audit WHERE home={parameter} "
-                        "ORDER BY recorded_at",
+                        f"SELECT payload FROM ledger_audit WHERE home={p} ORDER BY recorded_at",
                         (home,),
                     )
                 ],
@@ -259,17 +186,14 @@ def create_routes(transaction):
     def case(case_id: str, home: str, hours: int = 24):
         if not 1 <= hours <= 168:
             raise HTTPException(422, "Window must be 1–168 hours")
-        with transaction() as (db, parameter):
-            schema(db, parameter)
+        with transaction() as (db, p):
+            schema(db, p)
             row = db.execute(
-                f"SELECT payload FROM discovered_cases "
-                f"WHERE home={parameter} AND id={parameter}",
+                f"SELECT payload FROM discovered_cases WHERE home={p} AND id={p}",
                 (home, case_id),
             ).fetchone()
             if not row:
                 raise HTTPException(404, "Unknown case")
-            return detail(
-                objects(db, "ledger_events", "payload", home, parameter),
             case_detail = detail(
                 objects(db, "ledger_events", "payload", home, p),
                 home,
